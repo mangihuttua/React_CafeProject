@@ -159,3 +159,38 @@ export const getDashboardStats = async (token) => {
 
   return result.data;
 };
+
+
+// GET DAILY REVENUE
+export const getDailyRevenue = async (token) => {
+  const response = await fetch(`${API_URL}/admin/analytics/daily`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Gagal mengambil pendapatan harian");
+  }
+
+  return result.data;
+};
+
+// GET MONTHLY REVENUE
+export const getMonthlyRevenue = async (token) => {
+  const response = await fetch(`${API_URL}/admin/analytics/monthly`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Gagal mengambil pendapatan bulanan");
+  }
+
+  return result.data;
+};

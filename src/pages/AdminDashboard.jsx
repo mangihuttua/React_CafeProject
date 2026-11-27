@@ -1,14 +1,19 @@
 
 import { useEffect, useState } from "react";
-import {
-  FaCoffee,
-  FaClipboardList,
-  FaMoneyBillWave,
-  FaUsers,
-} from "react-icons/fa";
+import {  FaCoffee,
+          FaClipboardList,
+          FaMoneyBillWave,
+          FaUsers,
+        } from "react-icons/fa";
 
 import { useAuth } from "../context/AuthContext";
-import { getDashboardStats } from "../services/api";
+import {  getDashboardStats,
+          getDailyRevenue,
+          getMonthlyRevenue,
+       } from "../services/api";
+
+import DailyRevenueChart from "../components/Admin/DailyRevenueChart";
+import MonthlyRevenueChart from "../components/Admin/MonthlyRevenueChart";
 
 function AdminDashboard() {
   const { token } = useAuth();
@@ -16,6 +21,11 @@ function AdminDashboard() {
   const [statsData, setStatsData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [dailyData, setDailyData] = useState([]);
+  const [monthlyData, setMonthlyData] = useState([]);
+
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
+  const [analyticsError, setAnalyticsError] = useState("");
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -35,6 +45,31 @@ function AdminDashboard() {
     if (token) {
       fetchStats();
     }
+  }, [token]);
+
+  useEffect(() => {
+  const fetchAnalytics = async () => {
+    try {
+      setAnalyticsLoading(true);
+      setAnalyticsError("");
+
+      const [daily, monthly] = await Promise.all([
+        getDailyRevenue(token),
+        getMonthlyRevenue(token),
+      ]);
+
+      setDailyData(daily);
+      setMonthlyData(monthly);
+    } catch (err) {
+      setAnalyticsError(err.message);
+    } finally {
+      setAnalyticsLoading(false);
+    }
+  };
+
+  if (token) {
+    fetchAnalytics();
+  }
   }, [token]);
 
   const formatPrice = (price) => {
@@ -135,6 +170,24 @@ function AdminDashboard() {
               </article>
             );
           })}
+        </div>
+
+        {/* Sales Analytics */}
+        <div className="mt-8">
+          <h2 className="mb-5 text-xl font-bold text-gray-800">
+            Sales Analytics
+          </h2>
+
+          {analyticsLoading ? (
+            <p className="text-gray-500">Loading sales analytics...</p>
+          ) : analyticsError ? (
+            <p className="text-red-600">{analyticsError}</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+              <DailyRevenueChart data={dailyData} />
+              <MonthlyRevenueChart data={monthlyData} />
+            </div>
+          )}
         </div>
       </section>
 
