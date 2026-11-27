@@ -141,3 +141,21 @@ export const updateOrderStatus = async (id, status, token) => {
   return result;
 };
 
+
+export const getDashboardStats = async (token) => {
+  const response = await fetch(`${API_URL}/admin/dashboard`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      result.message || "Gagal mengambil statistik dashboard"
+    );
+  }
+
+  return result.data;
+};

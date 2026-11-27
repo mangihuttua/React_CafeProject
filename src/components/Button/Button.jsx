@@ -1,14 +1,14 @@
 import { Link } from "react-router-dom";
 
 function Button({   children, 
-                    variant = "primary", 
+                    variant = "primary" , 
                     onClick, 
                     to,
                     type = "button",
                 }) 
                 
     {
-        const baseStyle = "px-6 py-3 rounded-lg font-semibold transition duration-300 inline-flex items-center justify-center";
+        const baseStyle = "p-2 rounded-lg font-semibold transition duration-300 inline-flex items-center justify-center";
 
         const variants = {  primary:
                             "bg-orange-800 text-white hover:bg-amber-700",
@@ -17,7 +17,7 @@ function Button({   children,
                             "bg-amber-800 text-white hover:bg-amber-600",
 
                             outline:
-                            "border-2 border-orange-800 text-orange-800 hover:bg-orange-800 hover:text-white",
+                            "border-2 border-orange-400 text-orange-500 hover:bg-orange-800 hover:text-white",
                         };
 
         const className = `${baseStyle} ${variants[variant]}`;

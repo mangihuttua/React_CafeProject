@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
   getOrders,
+  getOrderById,
   updateOrderStatus,
 } from "../services/api";
+import Button from "../components/Button/Button";
 
 export default function AdminOrders() {
   const { token } = useAuth();
@@ -13,6 +15,8 @@ export default function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
 
   const fetchOrders = async () => {
     try {
@@ -46,6 +50,21 @@ export default function AdminOrders() {
       setError(err.message);
     }
   };
+
+  const handleViewDetails = async (id) => {
+  try {
+    setDetailLoading(true);
+    setError("");
+
+    const data = await getOrderById(id, token);
+
+    setSelectedOrder(data);
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setDetailLoading(false);
+  }
+};
 
   const formatPrice = (price) => {
     return Number(price).toLocaleString("id-ID");
@@ -87,6 +106,120 @@ export default function AdminOrders() {
         </h2>
       </div>
 
+      {detailLoading && (
+  <p className="mt-4">Loading order details...</p>
+)}
+
+{selectedOrder && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+
+      <div className="mb-5 flex items-center justify-between">
+        <h2 className="text-xl font-bold text-amber-900">
+          Order Details #{selectedOrder.id}
+        </h2>
+
+        <button
+          onClick={() => setSelectedOrder(null)}
+          className="text-2xl text-gray-500"
+        >
+          ×
+        </button>
+      </div>
+
+      <div className="mb-5 grid grid-cols-2 gap-4">
+        <div>
+          <p className="text-sm text-gray-500">Customer</p>
+          <p className="font-semibold">
+            {selectedOrder.customer_name}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-sm text-gray-500">Phone</p>
+          <p className="font-semibold">
+            {selectedOrder.phone}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-sm text-gray-500">Order Type</p>
+          <p className="font-semibold">
+            {selectedOrder.order_type}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-sm text-gray-500">Status</p>
+          <p className="font-semibold">
+            {selectedOrder.status}
+          </p>
+        </div>
+      </div>
+
+      <h3 className="mb-3 font-bold">Ordered Items</h3>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-left">
+          <thead className="bg-amber-100">
+            <tr>
+              <th className="p-3">Menu</th>
+              <th className="p-3">Qty</th>
+              <th className="p-3">Price</th>
+              <th className="p-3">Subtotal</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {selectedOrder.items.map((item, index) => (
+              <tr key={index} className="border-b">
+                <td className="p-3">
+                  {item.menu_name}
+                </td>
+
+                <td className="p-3">
+                  {item.quantity}
+                </td>
+
+                <td className="p-3">
+                  Rp {formatPrice(item.price)}
+                </td>
+
+                <td className="p-3">
+                  Rp {formatPrice(
+                    item.price * item.quantity
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-5 border-t pt-4">
+        <p className="text-right text-lg font-bold text-amber-900">
+          Total: Rp {formatPrice(selectedOrder.total_price)}
+        </p>
+      </div>
+
+      {selectedOrder.note && (
+        <div className="mt-4">
+          <p className="text-sm text-gray-500">Customer Note</p>
+          <p>{selectedOrder.note}</p>
+        </div>
+      )}
+
+      <button
+        onClick={() => setSelectedOrder(null)}
+        className="mt-5 w-full rounded-lg bg-orange-800 py-2 text-white hover:bg-orange-900"
+      >
+        Close
+      </button>
+
+    </div>
+  </div>
+)}
+
       <div className="overflow-x-auto rounded-xl bg-white shadow">
         <table className="w-full text-left">
           <thead className="bg-amber-100 text-amber-900">
@@ -97,6 +230,7 @@ export default function AdminOrders() {
               <th className="p-4">Total Price</th>
               <th className="p-4">Date</th>
               <th className="p-4">Status</th>
+              <th className="p-4">Actions</th>
             </tr>
           </thead>
 
@@ -148,6 +282,13 @@ export default function AdminOrders() {
                     <option value="Cancelled">Cancelled</option>
                   </select>
                 </td>
+
+                <td className="p-4">
+                  <Button variant="outline" onClick={() => handleViewDetails(order.id)}>
+                    View Details
+                  </Button>
+                </td>
+
               </tr>
             ))}
 

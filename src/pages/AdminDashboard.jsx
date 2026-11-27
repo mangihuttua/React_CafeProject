@@ -1,29 +1,71 @@
-import {FaCoffee, FaClipboardList, FaMoneyBillWave, FaUsers } from "react-icons/fa";
+
+import { useEffect, useState } from "react";
+import {
+  FaCoffee,
+  FaClipboardList,
+  FaMoneyBillWave,
+  FaUsers,
+} from "react-icons/fa";
+
+import { useAuth } from "../context/AuthContext";
+import { getDashboardStats } from "../services/api";
 
 function AdminDashboard() {
+  const { token } = useAuth();
+
+  const [statsData, setStatsData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getDashboardStats(token);
+        setStatsData(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (token) {
+      fetchStats();
+    }
+  }, [token]);
+
+  const formatPrice = (price) => {
+    return Number(price).toLocaleString("id-ID");
+  };
+
   const stats = [
     {
       title: "Total Menu",
-      value: "—",
+      value: statsData?.total_menu ?? "—",
       description: "Jumlah menu di database",
       icon: FaCoffee,
     },
     {
       title: "Total Orders",
-      value: "—",
+      value: statsData?.total_orders ?? "—",
       description: "Jumlah pesanan tersimpan",
       icon: FaClipboardList,
     },
     {
       title: "Total Revenue",
-      value: "—",
-      description: "Total nilai pesanan",
+      value: statsData
+        ? `Rp ${formatPrice(statsData.total_revenue)}`
+        : "—",
+      description: "Pendapatan dari pesanan Completed",
       icon: FaMoneyBillWave,
     },
     {
       title: "Total Users",
-      value: "—",
-      description: "Jumlah akun terdaftar",
+      value: statsData?.total_users ?? "—",
+      description: "Jumlah akun pelanggan terdaftar",
       icon: FaUsers,
     },
   ];
@@ -52,13 +94,26 @@ function AdminDashboard() {
           Overview
         </h2>
 
+        {loading && (
+          <p className="mb-4 text-gray-500">
+            Loading dashboard statistics...
+          </p>
+        )}
+
+        {error && (
+          <div className="mb-4 rounded-lg bg-red-50 p-4 text-red-700">
+            {error}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((stat) => {
             const Icon = stat.icon;
 
             return (
-              <article key={stat.title}
-                       className="rounded-xl border border-amber-100 bg-white p-5 shadow-sm"
+              <article
+                key={stat.title}
+                className="rounded-xl border border-amber-100 bg-white p-5 shadow-sm"
               >
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-medium text-gray-500">
@@ -90,10 +145,9 @@ function AdminDashboard() {
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-gray-600">
-          Dashboard ini sudah menyiapkan tempat untuk ringkasan
-          data. Selanjutnya, kita akan menghubungkan kartu
-          Overview dengan API dan membuat fitur pengelolaan
-          menu serta pesanan.
+          Dashboard ini menampilkan ringkasan data menu,
+          pesanan, pendapatan, dan pengguna Cafe Delight.
+          Gunakan menu navigasi untuk mengelola aktivitas cafe.
         </p>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -116,7 +170,7 @@ function AdminDashboard() {
               Periksa pesanan yang dibuat pelanggan.
             </p>
           </div>
-          
+
         </div>
       </section>
     </div>
