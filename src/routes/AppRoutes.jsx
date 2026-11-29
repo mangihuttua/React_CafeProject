@@ -14,6 +14,7 @@ import Register from "../pages/Register";
 import AdminLayout from "../layouts/AdminLayout";
 import AdminMenu from "../pages/AdminMenu";
 import AdminOrders from "../pages/AdminOrders";
+import SalesReport from "../pages/SalesReport";
 
 function AppRoutes() {
   
@@ -41,6 +42,7 @@ function AppRoutes() {
         <Route index element={<AdminDashboard />} />
         <Route path="/admin/menu" element={<AdminMenu />} />
         <Route path="/admin/orders" element={<AdminOrders />} />
+        <Route path="/admin/reports/sales" element={<SalesReport />} />
         </Route>
         
         </Route>

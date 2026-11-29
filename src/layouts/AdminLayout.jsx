@@ -30,6 +30,11 @@ function AdminLayout() {
       path: "/admin/orders",
       icon: FaClipboardList,
     },
+    {
+      label: "Sales Report",
+      path: "/admin/reports/sales",
+      icon: FaChartPie,
+    },
   ];
 
   const handleLogout = () => {
@@ -96,16 +101,14 @@ function AdminLayout() {
             </p>
           </div>
 
-          <NavLink
-            to="/"
+          <NavLink to="/"
             className="mb-2 flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-amber-100 hover:bg-amber-900"
           >
             <FaStore />
             View Website
           </NavLink>
 
-          <button
-            type="button"
+          <button type="button"
             onClick={handleLogout}
             className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-amber-100 transition hover:bg-red-900 hover:text-white"
           >

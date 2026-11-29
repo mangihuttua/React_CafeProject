@@ -194,3 +194,29 @@ export const getMonthlyRevenue = async (token) => {
 
   return result.data;
 };
+
+// GET SALES REPORT
+export const getSalesReport = async (token, filters) => {
+  const params = new URLSearchParams({
+    startDate: filters.startDate,
+    endDate: filters.endDate,
+    status: filters.status,
+  });
+
+  const response = await fetch(
+    `${API_URL}/admin/reports/sales?${params}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Gagal mengambil laporan penjualan");
+  }
+
+  return result.data;
+};
