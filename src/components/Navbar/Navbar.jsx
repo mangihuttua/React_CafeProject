@@ -16,16 +16,10 @@ import { useAuth } from "../../context/AuthContext";
                   ];
 
 function Navbar () { 
-    // cart context
+
     const { cart } = useCart();
-
-     // auth context
     const {user, logout} = useAuth();
-
-    // state for mobile menu toggle
     const [isOpen, setIsOpen] = useState(false);
-
-    // function to handle logout
     const handleLogout = () => {
       logout();
       closeMenu();

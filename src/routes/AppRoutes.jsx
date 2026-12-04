@@ -28,6 +28,8 @@ function AppRoutes() {
         <Route path="/menu/:id" element={<MenuDetail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
 
         {/* Halaman yang wajib login */}
        <Route element={<ProtectedRoute allowedRoles={["user"]} />}>
@@ -36,8 +38,11 @@ function AppRoutes() {
         
         </Route>
 
+        </Route>   
+
          {/* Halaman khusus admin */}
         <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+        
         <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminDashboard />} />
         <Route path="/admin/menu" element={<AdminMenu />} />
@@ -46,8 +51,6 @@ function AppRoutes() {
         </Route>
         
         </Route>
-
-        </Route>   
       </Routes>
     </HashRouter>
   );
